@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retina AI</title>
+<style>
+:root{--bg:#0b1114;--s:#121b1f;--s2:#17242a;--line:#223036;--tx:#e7efee;--mu:#8aa0a3;--ac:#7dd3c0;
+--g0:#7dd3c0;--g1:#c9d96b;--g2:#f0b455;--g3:#ec7b4f;--g4:#e2475a;--serif:Georgia,"Iowan Old Style",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:18px 32px;border-bottom:1px solid var(--line)}
+.logo{font:600 22px var(--serif);display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 38% 40%,#0b1114 0 18%,transparent 20%),radial-gradient(circle,#e8a45c,#a8501f);display:block}
+nav{display:flex;gap:4px;margin-right:auto}nav button{background:none;border:0;padding:8px 14px;border-radius:8px;color:var(--mu);cursor:pointer}
+nav button[aria-selected=true]{background:var(--s2);color:var(--tx)}
+.warn{font-size:13px;color:var(--g2);border:1px solid #4a3a1c;border-radius:999px;padding:5px 12px}
+main{max-width:1180px;margin:0 auto;padding:32px}section[hidden]{display:none}
+h1{font:600 34px/1.15 var(--serif);margin:0 0 6px}h2{font:600 20px var(--serif);margin:0 0 12px}p.lead{color:var(--mu);margin:0 0 26px;max-width:62ch}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px}@media(max-width:860px){.grid{grid-template-columns:1fr}header,main{padding-inline:18px}}
+.panel{background:var(--s);border:1px solid var(--line);border-radius:14px;padding:20px}
+.view{position:relative;aspect-ratio:1;border-radius:10px;background:#050809;overflow:hidden;display:grid;place-items:center;border:1px dashed #33464c;cursor:pointer}
+.view.has{border-style:solid;cursor:default}.view.drag{border-color:var(--ac);background:#0a1a1a}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hint{text-align:center;color:var(--mu);padding:24px}.hint b{display:block;color:var(--tx);font:600 18px var(--serif);margin-bottom:4px}
+.scan{position:absolute;left:0;right:0;height:3px;background:var(--ac);box-shadow:0 0 22px 6px rgba(125,211,192,.5);top:0;display:none}
+.busy .scan{display:block;animation:scan 1.4s ease-in-out infinite alternate}@keyframes scan{to{top:calc(100% - 3px)}}
+@media(prefers-reduced-motion:reduce){.busy .scan{animation:none;top:50%}}
+.row{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.btn{background:var(--ac);color:#06201b;border:0;border-radius:9px;padding:10px 18px;font-weight:600;cursor:pointer}.btn:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:none;border:1px solid var(--line);color:var(--tx)}
+.slide{display:none;align-items:center;gap:10px;color:var(--mu);font-size:13px;flex:1;min-width:200px}.slide input{flex:1;accent-color:var(--ac)}
+.grade{font:600 40px/1.1 var(--serif);margin:2px 0 4px}.conf{color:var(--mu);margin-bottom:16px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}.scale span{height:10px;border-radius:3px;opacity:.28}.scale span.on{opacity:1;outline:2px solid var(--tx);outline-offset:2px}
+.ticks{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:11px;color:var(--mu);margin-bottom:18px}
+.bar{display:grid;grid-template-columns:120px 1fr 52px;gap:10px;align-items:center;font-size:13px;margin:7px 0}.track{height:8px;border-radius:4px;background:var(--s2)}.track i{display:block;height:100%;border-radius:4px}
+.num{text-align:right;font-variant-numeric:tabular-nums}.note{color:var(--mu);font-size:13px;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.empty{color:var(--mu)}.err{color:var(--g4);margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.stat b{display:block;font:600 36px var(--serif);font-variant-numeric:tabular-nums}.stat span{color:var(--mu);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;text-align:center;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
+.wrap{overflow-x:auto}tr+tr td,tr+tr th{border-top:1px solid var(--line)}td.cell{border-radius:6px}
+ul{padding-left:18px;color:var(--mu)}li{margin:6px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.f label,.f legend{display:block;font-size:13px;color:var(--mu);margin-bottom:5px}
+.f input,.f select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}.f.wide{grid-column:1/-1}.f fieldset{border:0;padding:0;margin:0}
+.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;gap:7px;align-items:center;margin:0;padding:6px 11px;border:1px solid var(--line);border-radius:999px;color:var(--tx);cursor:pointer}
+.pbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:18px;color:var(--mu);font-size:14px}.pbar b{color:var(--tx)}
+.report{margin-top:28px;display:grid;gap:18px}.report h2{margin-bottom:8px}.report p{margin:6px 0}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.kv span{display:block;font-size:12px;color:var(--mu)}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;color:#0b1114}
+.stages{list-style:none;padding:0;margin:0}.stages li{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px 12px;border-radius:10px;color:var(--mu)}.stages li.cur{background:var(--s2);color:var(--tx);outline:2px solid var(--c)}.stages b{color:var(--c)}
+@media(max-width:700px){.stages li{grid-template-columns:1fr}}
+@media print{:root{--bg:#fff;--s:#fff;--s2:#f2f2f2;--line:#ccc;--tx:#000;--mu:#444}header,#intake,#scan,.noprint{display:none!important}body{background:#fff}main{padding:0}}
+:root{color-scheme:dark}select,textarea{font:inherit;color:var(--tx)}
+fieldset.f{border:0;padding:0;margin:0;min-width:0}.f legend{padding:0}
+.f .chk input{width:auto;margin:0;padding:0;accent-color:var(--ac);flex:none}
+.chk label{flex:none;white-space:nowrap}.f select,.f input{min-height:40px;font-size:14px;color:var(--tx)}
+.f input::placeholder{color:#5d7378}
+.iwrap{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}@media(max-width:940px){.iwrap{grid-template-columns:1fr}}
+.rec{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:var(--s2)}.rec:hover,.rec.sel{border-color:var(--ac)}.rec small{color:var(--mu)}.rec .pill{color:#0b1114}
+.del{padding:3px 10px;font-size:12px;justify-self:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px}@media(max-width:760px){.two{grid-template-columns:1fr}}.two .panel{display:flex;flex-direction:column;gap:6px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="logo"><i></i>Retina AI</div>
+<nav role="tablist"><button role="tab" aria-selected="true" data-t="a">Analyze</button><button role="tab" aria-selected="false" data-t="p">Model performance</button><button role="tab" aria-selected="false" data-t="i">About</button></nav>
+<span class="warn">Educational use only. Not a diagnosis.</span></header>
+<main>
+<section id="a"><h1 id="t1">Patient details</h1><p class="lead" id="lead">Enter the details first. Records are saved only in this browser on this computer, never sent to a server. Use made-up details for demos.</p>
+<div class="two" id="login"><div class="panel"><h2>New patient</h2><p class="empty">Register a new record. A Patient ID is created for you.</p><div class="row"><button class="btn" id="lnew" type="button">Register new patient</button></div></div>
+<form class="panel" id="lid" autocomplete="off"><h2>Existing patient</h2><div class="f"><label for="pid">Patient ID (from an earlier report)</label><input id="pid" placeholder="RET-0001" maxlength="12"></div><div class="row"><button class="btn" type="submit">Open record</button></div><p class="err" id="lerr" role="alert"></p></form></div>
+<div class="iwrap" id="intake" hidden><form class="panel" id="iform" autocomplete="off"><p class="pbar" id="ibanner"></p><div class="form">
+<div class="f"><label for="pn">Full name</label><input id="pn" required maxlength="80"></div>
+<div class="f"><label for="pa">Age (years)</label><input id="pa" type="number" min="1" max="120" required></div>
+<div class="f"><label for="pb">Blood group</label><select id="pb"><option>Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+<div class="f"><label for="pt">Diabetes type</label><select id="pt"><option>Type 2</option><option>Type 1</option><option>Gestational</option><option>Not diagnosed / unknown</option></select></div>
+<div class="f"><label for="py">Years since diabetes diagnosis</label><input id="py" type="number" min="0" max="80" placeholder="0 if none"></div>
+<div class="f"><label for="pw">Blood sugar was measured</label><select id="pw"><option value="f">Fasting (8+ hours without food)</option><option value="p">2 hours after a meal</option><option value="r">Random time</option></select></div>
+<div class="f"><label for="ps">Blood sugar before this checkup</label><input id="ps" type="number" step="0.1" min="1" required></div>
+<div class="f"><label for="pu">Sugar unit</label><select id="pu"><option value="mg">mg/dL</option><option value="mmol">mmol/L</option></select></div>
+<div class="f"><label for="ph">HbA1c % (optional)</label><input id="ph" type="number" step="0.1" min="3" max="20"></div>
+<fieldset class="f wide"><legend>Other conditions</legend><div class="chk" id="conds"></div></fieldset>
+<div class="f wide"><label for="po">Anything else (optional)</label><input id="po" maxlength="160" placeholder="Other illnesses, medicines, past eye problems"></div></div>
+<div class="row"><button class="btn" type="submit">Continue to scan</button><button class="btn ghost" type="button" id="sample">Fill sample details</button><button class="btn ghost" type="button" id="newp">New patient</button><button class="btn ghost" type="button" id="back">Back to check-in</button></div><p class="err" id="ierr" role="alert"></p></form><aside class="panel" id="plist"></aside></div>
+<div id="scan" hidden><div class="pbar" id="pbar"></div><div class="grid"><div class="panel">
+<div class="view" id="view" tabindex="0" role="button" aria-label="Choose a retina image"><div class="hint" id="hint"><b>Drop a retina image here</b>or click to choose a PNG or JPEG</div>
+<img id="base" alt="" hidden><img id="cam" alt="Grad-CAM heatmap" hidden><div class="scan"></div></div>
+<input type="file" id="file" accept="image/png,image/jpeg" hidden>
+<div class="row"><button class="btn" id="go" disabled>Analyze image</button><button class="btn ghost" id="reset" hidden>Choose another</button>
+<label class="slide" id="slide">Heatmap<input type="range" id="op" min="0" max="100" value="100" aria-label="Heatmap strength"></label></div>
+<p class="err" id="err" role="alert"></p></div>
+<div class="panel" id="out"><p class="empty">Results appear here. Use only public dataset images, never real patient photos.</p></div></div></div><div id="report" class="report" hidden></div></section>
+<section id="p" hidden><h1>Model performance</h1><p class="lead">Scores on test images the model never trained on or was tuned against.</p><div id="perf"><p class="empty">Loading…</p></div></section>
+<section id="i" hidden><h1>About this project</h1><p class="lead">A student project in medical image classification.</p>
+<div class="cols"><div class="panel"><h2>Method</h2><ul><li>Data: APTOS 2019, 3,662 labelled fundus photos. Exact duplicates removed, leaving 3,504.</li><li>Stratified 70/15/15 split with a fixed seed.</li><li>Preprocessing: border crop, resize to 224 px, local contrast enhancement.</li><li>Model: EfficientNetB0 pretrained on ImageNet, trained in two stages with class-weighted loss.</li><li>Explanation: Grad-CAM on the last convolutional layer.</li></ul></div>
+<div class="panel"><h2>Limitations</h2><ul><li>Not a medical device. It must not be used to diagnose or treat anyone.</li><li>Severe and Proliferative DR are rare in the data and are graded least reliably.</li><li>APTOS has no patient IDs, so images from one patient may appear in both training and test sets.</li><li>One dataset only, with no external validation.</li><li>Grad-CAM shows model attention, not confirmed lesions.</li></ul></div></div></section>
+</main>
+<script>
+const C=["No DR","Mild","Moderate","Severe","Proliferative DR"],R=["#7dd3c0","#c9d96b","#f0b455","#ec7b4f","#e2475a"];
+const D=["No visible signs of diabetic retinopathy.","Microaneurysms only.","More than microaneurysms, but less than severe.","Extensive haemorrhages, venous beading or abnormal vessels in the retina.","New abnormal blood vessels or bleeding into the eye."];
+const $=i=>document.getElementById(i);let file=null;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));["a","p","i"].forEach(s=>$(s).hidden=s!==b.dataset.t)});
+function pick(f){if(!f)return;file=f;$("err").textContent="";$("base").src=URL.createObjectURL(f);$("base").hidden=false;$("cam").hidden=true;$("hint").hidden=true;$("view").classList.add("has");$("go").disabled=false;$("reset").hidden=false;$("slide").style.display="none";$("out").innerHTML='<p class="empty">Ready. Click Analyze image.</p>';$("report").hidden=true}
+$("view").onclick=()=>{if(!file)$("file").click()};$("view").onkeydown=e=>{if(e.key==="Enter"&&!file)$("file").click()};
+$("file").onchange=e=>pick(e.target.files[0]);$("reset").onclick=()=>{$("file").value="";$("file").click()};
+$("view").ondragover=e=>{e.preventDefault();$("view").classList.add("drag")};$("view").ondragleave=()=>$("view").classList.remove("drag");
+$("view").ondrop=e=>{e.preventDefault();$("view").classList.remove("drag");pick(e.dataTransfer.files[0])};
+$("op").oninput=e=>$("cam").style.opacity=e.target.value/100;
+$("go").onclick=async()=>{const v=$("view");v.classList.add("busy");$("go").disabled=true;$("go").textContent="Analyzing…";$("err").textContent="";
+try{const bd="----retina"+Math.random().toString(16).slice(2),nm=(file.name||"image").replace(/[^\w.\-]/g,"_");
+const body=new Blob([`--${bd}\r\nContent-Disposition: form-data; name="file"; filename="${nm}"\r\nContent-Type: ${file.type||"application/octet-stream"}\r\n\r\n`,file,`\r\n--${bd}--\r\n`]);
+const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"multipart/form-data; boundary="+bd},body});const tx=await r.text();let d;try{d=JSON.parse(tx)}catch(_){throw new Error("This address is not serving the Retina AI app: it returned a web page instead of results. Stop other servers and start it with: python -m uvicorn server:app --port 8765")}if(!r.ok)throw new Error(d.detail||"Analysis failed");show(d)}
+catch(e){$("err").textContent=e.message}v.classList.remove("busy");$("go").disabled=false;$("go").textContent="Analyze again"};
+function show(d){$("base").src="data:image/png;base64,"+d.input_png;$("cam").src="data:image/png;base64,"+d.overlay_png;$("cam").hidden=false;$("cam").style.opacity=1;$("op").value=100;$("slide").style.display="flex";
+const low=d.confidence<0.5;
+$("out").innerHTML=`<p class="conf" style="margin:0">Predicted grade</p><div class="grade" style="color:${R[d.index]}">${d.label}</div>
+<div class="conf">Confidence ${(d.confidence*100).toFixed(1)}%</div>
+<div class="scale">${R.map((c,i)=>`<span class="${i===d.index?"on":""}" style="background:${c}"></span>`).join("")}</div>
+<div class="ticks"><span>None</span><span></span><span>Moderate</span><span></span><span>Proliferative</span></div>
+${C.map((c,i)=>`<div class="bar"><span>${c}</span><div class="track"><i style="width:${d.probabilities[i]*100}%;background:${R[i]}"></i></div><span class="num">${(d.probabilities[i]*100).toFixed(1)}%</span></div>`).join("")}
+<p class="note"><b>${d.label}:</b> ${D[d.index]}${low?" The model is unsure about this image; treat the result with extra caution.":""}<br>Image shown is what the model sees. Warm areas of the heatmap influenced the grade most. Full report below.</p>`;saveCheckup(d);report(d)}
+fetch("/api/model-info").then(r=>r.json()).then(i=>{const m=i.metrics;if(!m){$("perf").innerHTML='<p class="empty">No test_metrics.json found next to server.py.</p>';return}
+const n=m.confusion_matrix.flat().reduce((a,b)=>a+b,0);
+$("perf").innerHTML=`<div class="stats">${[["Accuracy",m.accuracy],["Macro F1",m.macro_f1],["Quadratic weighted kappa",m.quadratic_weighted_kappa]].map(([k,v])=>`<div class="panel stat"><b>${v.toFixed(3)}</b><span>${k}</span></div>`).join("")}<div class="panel stat"><b>${n}</b><span>held-out test images</span></div></div>
+<div class="cols"><div class="panel"><h2>Sensitivity by grade</h2>${C.map((c,i)=>{const p=m.per_class[c];return`<div class="bar"><span>${c}</span><div class="track"><i style="width:${p.sensitivity*100}%;background:${R[i]}"></i></div><span class="num">${(p.sensitivity*100).toFixed(0)}%</span></div>`}).join("")}<p class="note">Share of true cases of each grade the model found. Severe has only ${m.per_class.Severe.support} test images, so its score is uncertain.</p></div>
+<div class="panel"><h2>Confusion matrix</h2><div class="wrap"><table><tr><th>True \\ predicted</th>${C.map(c=>`<th>${c.replace("Proliferative DR","Prolif.")}</th>`).join("")}</tr>${m.confusion_matrix.map((r,i)=>{const t=r.reduce((a,b)=>a+b,0)||1;return`<tr><th>${C[i]}</th>${r.map(v=>`<td class="cell" style="background:rgba(125,211,192,${(v/t*.8).toFixed(2)});color:${v/t>.55?"#06201b":"inherit"}">${v}</td>`).join("")}</tr>`}).join("")}</table></div></div></div>
+<div class="panel" style="margin-top:24px"><h2>Per-class detail</h2><div class="wrap"><table><tr><th>Grade</th><th>Precision</th><th>Sensitivity</th><th>F1</th><th>Images</th></tr>${C.map(c=>{const p=m.per_class[c];return`<tr><th>${c}</th><td>${p.precision.toFixed(2)}</td><td>${p.sensitivity.toFixed(2)}</td><td>${p.f1.toFixed(2)}</td><td>${p.support}</td></tr>`}).join("")}</table></div></div>`}).catch(()=>$("perf").innerHTML='<p class="empty">Could not load results.</p>');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CONDS={"High blood pressure":"High blood pressure strains the retinal vessels and speeds up damage.","High cholesterol":"High cholesterol can leave fatty deposits in the retina.","Kidney disease":"Kidney and eye damage often go together, because both come from small-vessel disease.","Heart disease":"Heart disease points to wider blood-vessel damage.","Smoker":"Smoking narrows blood vessels and raises the risk of progression.","Pregnant":"Pregnancy can make retinopathy progress faster, so extra eye checks are advised.","Overweight":"Extra weight makes sugar and blood pressure harder to control."};
+$("conds").innerHTML=Object.keys(CONDS).map(k=>`<label><input type="checkbox" value="${k}"> ${k}</label>`).join("");
+const STAGES=[["No DR","The retinal vessels look healthy. Diabetes can still be damaging them in ways a photo cannot show, so yearly screening continues."],["Mild","Tiny bulges called microaneurysms appear on the smallest vessels and may leak a little fluid. Vision is usually normal."],["Moderate","More vessels are blocked or leaking, with small bleeds and fatty deposits. Swelling in the macula, the centre of vision, can start to blur sight."],["Severe","Large parts of the retina are short of blood. The chance of the next stage within a year is high, even if vision still seems fine."],["Proliferative DR","The starved retina grows fragile new vessels. They bleed into the eye and form scar tissue that can pull the retina away, causing severe vision loss."]];
+const UNTREATED=["Nothing needs treating now. Without good sugar control, the risk rises with every year of diabetes.","It often stays stable for years. If sugar and blood pressure stay high it can advance to moderate and beyond, usually with no warning symptoms.","It can progress to severe disease. Leaking at the macula (diabetic macular oedema) can blur central vision and make reading and driving hard.","Left alone it is likely to progress to proliferative disease, where bleeding, retinal detachment and permanent vision loss are possible.","Without treatment it can lead to bleeding inside the eye, retinal detachment, painful glaucoma and blindness."];
+const TREAT=["Treatment is not usually needed yet. Controlling sugar, blood pressure and cholesterol is the main protection.","Treatment is not usually needed yet. Controlling sugar, blood pressure and cholesterol is the main protection, with regular eye checks.","An eye specialist may recommend close monitoring, and laser or eye injections if swelling develops.","An eye specialist may recommend laser treatment or injections to prevent the next stage.","Laser, anti-VEGF eye injections or surgery can protect remaining sight. They are decided by a retina specialist and work best when started early."];
+const WHEN=["Routine: keep up a yearly eye screening, because early disease has no symptoms.","Soon: a repeat eye exam in roughly 6 to 12 months, or as your eye doctor advises.","See an eye specialist: usually a referral to an ophthalmologist, with checks every few months.","Urgent: usually a review by a retina specialist within weeks.","Urgent: prompt retina specialist care. Do not wait for symptoms."];
+const PREVENT=["Keep blood sugar close to the target your doctor sets, and track HbA1c.","Control blood pressure and cholesterol, since both speed up eye damage.","Have a dilated eye exam every year. Type 2: from diagnosis. Type 1: within about 5 years of diagnosis.","Do not smoke, stay active and keep a healthy weight with a balanced diet.","Take diabetes and blood pressure medicines as prescribed.","If pregnant or planning pregnancy with diabetes, ask for extra eye checks.","Get seen quickly for new floaters, blurred or patchy vision, or sudden vision loss."];
+function sugar(p){const mg=p.unit==="mmol"?p.sugar*18:p.sugar,w=p.when;let lv,t;
+if(mg<70){lv=0;t="below the usual range (low)"}else if(w==="f"?mg<100:mg<140){lv=1;t="within the usual range"}else if(w==="f"?mg<126:mg<200){lv=2;t="above normal (prediabetes range)"}else{lv=3;t="in the diabetic range"}
+let h="";if(p.a1c){h=p.a1c<5.7?"HbA1c is in the normal range.":p.a1c<6.5?"HbA1c is in the prediabetes range.":p.a1c<7?"HbA1c is in the diabetes range, close to a common target of 7%.":"HbA1c is above a common target of 7%, which means sugar has been high over recent months."}
+return{mg:Math.round(mg),lv,t,h}}
+$("sample").onclick=()=>{$("pn").value="Sample Patient";$("pa").value=54;$("pb").value="O+";$("pt").value="Type 2";$("py").value=8;$("pw").value="f";$("ps").value=168;$("pu").value="mg";$("ph").value=8.1;document.querySelector('#conds input[value="High blood pressure"]').checked=true;selId=null;banner();renderList()};
+function pbar(){const p=P;$("pbar").innerHTML=`<span><b>${esc(p.name)}</b>, ${p.age} yrs</span><span class="pill" style="background:var(--ac);color:#06201b">${p.id}</span><span>Blood group ${esc(p.blood)}</span><span>Sugar ${p.sugar} ${p.unit==="mg"?"mg/dL":"mmol/L"}</span><button class="btn ghost" type="button" id="edit">Edit details</button><button class="btn ghost" type="button" id="ncheck">Check in another patient</button>`;$("ncheck").onclick=showLogin;$("edit").onclick=()=>{$("scan").hidden=true;$("intake").hidden=false;$("report").hidden=true;selId=P.id;renderList();banner();$("t1").textContent="Patient details";$("lead").textContent="Enter the details first. Records are saved only in this browser on this computer, never sent to a server. Use made-up details for demos."}}
+$("iform").onsubmit=e=>{e.preventDefault();const u=$("pu").value,s=+$("ps").value,ok=u==="mg"?s>=20&&s<=800:s>=1.1&&s<=44;
+if(!ok){$("ierr").textContent="That blood sugar value looks wrong for the unit chosen. Check it and the unit.";return}
+$("ierr").textContent="";P={name:$("pn").value.trim(),age:+$("pa").value,blood:$("pb").value,type:$("pt").value,years:+$("py").value||0,when:$("pw").value,sugar:s,unit:u,a1c:+$("ph").value||0,conds:[...document.querySelectorAll("#conds input:checked")].map(c=>c.value),other:$("po").value.trim()};
+P.id=savePatient(P);$("intake").hidden=true;$("scan").hidden=false;$("t1").textContent="Scan the retina";$("lead").textContent="Upload a fundus image from the public APTOS dataset. The model grades diabetic retinopathy on a five-step scale and shows where it looked.";pbar();window.scrollTo(0,0)};
+function report(d){const i=d.index,c=R[i],p=P||{conds:[],name:"Not entered",age:"-",blood:"-",type:"-",years:0,sugar:0,unit:"mg",when:"r"},sg=P?sugar(p):null,rf=[];
+p.conds.forEach(k=>rf.push(CONDS[k]));if(p.years>=10)rf.push("Diabetes for 10 or more years: the longer the duration, the higher the risk.");if(p.type==="Type 1")rf.push("Type 1 diabetes: retinopathy becomes more likely over the years, so regular screening matters.");if(sg&&sg.lv>=2)rf.push("The sugar reading was above normal. Persistently high sugar is the main driver of retinopathy.");
+const low=d.confidence<.5;
+$("report").innerHTML=`<div class="panel"><div class="row" style="margin:0;justify-content:space-between"><h2 style="margin:0">Retinal screening report</h2><button class="btn ghost noprint" onclick="window.print()">Print or save as PDF</button></div>
+<div class="kv" style="margin-top:14px"><div><span>Patient ID</span>${p.id||"-"}</div><div><span>Patient</span>${esc(p.name)}</div><div><span>Age</span>${p.age}</div><div><span>Blood group</span>${esc(p.blood)}</div><div><span>Diabetes</span>${esc(p.type)}${p.years?", "+p.years+" yrs":""}</div>${sg?`<div><span>Blood sugar</span>${p.sugar} ${p.unit==="mg"?"mg/dL":"mmol/L"} (${sg.t})</div>`:""}${p.a1c?`<div><span>HbA1c</span>${p.a1c}%</div>`:""}<div><span>Other conditions</span>${esc(p.conds.concat(p.other?[p.other]:[]).join(", ")||"None entered")}</div></div>
+${sg&&sg.h?`<p class="note">${sg.h} A single reading does not diagnose diabetes or its control.</p>`:""}</div>
+<div class="panel"><h2>Result: <span class="pill" style="background:${c}">${d.label}</span></h2><p>${STAGES[i][1]}</p><p><b>How sure is the model:</b> ${(d.confidence*100).toFixed(0)}%.${low?" This is low, so treat the grade with extra caution.":""} The model finds Severe and Proliferative disease less reliably than other grades, so a lower grade does not rule out serious disease. Only an eye specialist can confirm a grade.</p><p><b>When to get checked:</b> ${WHEN[i]}</p></div>
+${histHTML(p)}<div class="panel"><h2>What happens next if this is not treated</h2><p>${UNTREATED[i]}</p><p>${TREAT[i]}</p></div>
+${rf.length?`<div class="panel"><h2>Factors in this patient's details that can raise risk</h2><ul>${rf.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+<div class="panel"><h2>What is diabetic retinopathy?</h2><p>The retina is the thin, light-sensing layer at the back of the eye. Diabetic retinopathy is damage to its tiny blood vessels caused by long-term high blood sugar. It is a leading cause of vision loss in adults with diabetes, and early stages usually cause no symptoms.</p>
+<h2 style="margin-top:16px">How does it happen?</h2><p>Over the years, high sugar weakens and blocks the smallest retinal vessels. They leak fluid and blood, and parts of the retina run short of oxygen. The eye answers by growing fragile new vessels, which bleed easily and can form scar tissue that pulls on the retina.</p></div>
+<div class="panel"><h2>The five stages</h2><ul class="stages">${STAGES.map((s,k)=>`<li class="${k===i?"cur":""}" style="--c:${R[k]}"><b>${s[0]}${k===i?" (this scan)":""}</b><span>${s[1]}</span></li>`).join("")}</ul></div>
+<div class="panel"><h2>How to lower the risk</h2><ul>${PREVENT.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+<p class="note">Educational project output, not a medical report. It cannot diagnose, and it must not replace an examination by an eye doctor. If you have any vision symptoms, see a doctor now.</p>`;
+$("report").hidden=false;$("report").scrollIntoView({behavior:"smooth"})}
+
+let selId=null;const KEY="retina_patients_v1";
+function db(){try{return JSON.parse(localStorage.getItem(KEY))||{seq:0,patients:[]}}catch(e){return{seq:0,patients:[]}}}
+function put(x){try{localStorage.setItem(KEY,JSON.stringify(x));return true}catch(e){return false}}
+const ago=i=>new Date(i).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+const unit=u=>u==="mg"?"mg/dL":"mmol/L";
+function savePatient(p){const x=db();let r=x.patients.find(q=>q.id===selId);const f={name:p.name,age:p.age,blood:p.blood,type:p.type,years:p.years,conds:p.conds,other:p.other};
+if(r)Object.assign(r,f);else{x.seq++;r={id:"RET-"+String(x.seq).padStart(4,"0"),created:new Date().toISOString(),checkups:[],...f};x.patients.unshift(r)}
+put(x);selId=r.id;renderList();return r.id}
+function saveCheckup(d){if(!P||!P.id)return;const x=db(),r=x.patients.find(q=>q.id===P.id);if(!r)return;r.checkups.unshift({date:new Date().toISOString(),grade:d.label,index:d.index,conf:d.confidence,sugar:P.sugar,unit:P.unit,when:P.when,a1c:P.a1c});put(x);renderList()}
+function banner(){$("ibanner").innerHTML=selId?`Editing patient <b>${selId}</b>. A new checkup will be added to this record.`:"New patient. An ID is created when you continue."}
+function renderList(){const x=db();$("plist").innerHTML='<h2>Patient records</h2><p class="note" style="margin:0 0 12px;border:0;padding:0">Saved in this browser only. Click a record to start a new checkup for that patient.</p>'+(x.patients.length?x.patients.map(r=>{const c=r.checkups[0];return`<div class="rec ${r.id===selId?"sel":""}" data-id="${r.id}" tabindex="0" role="button"><div><b>${r.id}</b> · ${esc(r.name)}, ${r.age}</div><small>${c?`Last checkup ${ago(c.date)}: <span class="pill" style="background:${R[c.index]}">${c.grade}</span><br>Sugar ${c.sugar} ${unit(c.unit)}`:"No checkup yet"}</small><button class="btn ghost del" data-del="${r.id}" type="button">Delete</button></div>`}).join("")+'<button class="btn ghost" id="clr" type="button">Clear all records</button>':'<p class="empty">No patients yet. The first patient you enter gets an ID like RET-0001.</p>')}
+function loadRec(id){const r=db().patients.find(q=>q.id===id);if(!r)return;selId=id;$("iform").reset();$("pn").value=r.name;$("pa").value=r.age;$("pb").value=r.blood;$("pt").value=r.type;$("py").value=r.years||"";$("po").value=r.other||"";document.querySelectorAll("#conds input").forEach(c=>c.checked=r.conds.includes(c.value));banner();renderList()}
+$("plist").onclick=e=>{const d=e.target.closest("[data-del]");if(d){if(confirm("Delete "+d.dataset.del+" and its checkups?")){const x=db();x.patients=x.patients.filter(q=>q.id!==d.dataset.del);put(x);if(selId===d.dataset.del)selId=null;banner();renderList()}return}
+if(e.target.closest("#clr")){if(confirm("Delete ALL patient records on this computer?")){put({seq:db().seq,patients:[]});selId=null;banner();renderList()}return}
+const r=e.target.closest(".rec");if(r)loadRec(r.dataset.id)};
+$("newp").onclick=()=>{selId=null;$("iform").reset();banner();renderList()};
+function histHTML(p){const r=db().patients.find(q=>q.id===p.id);if(!r||r.checkups.length<2)return"";return`<div class="panel"><h2>Earlier checkups for ${p.id}</h2><div class="wrap"><table><tr><th>Date</th><th>Grade</th><th>Sugar</th><th>Confidence</th></tr>${r.checkups.slice(1).map(c=>`<tr><th>${ago(c.date)}</th><td><span class="pill" style="background:${R[c.index]}">${c.grade}</span></td><td>${c.sugar} ${unit(c.unit)}</td><td>${(c.conf*100).toFixed(0)}%</td></tr>`).join("")}</table></div></div>`}
+renderList();banner();
+
+const LEAD="Enter the details first. Records are saved only in this browser on this computer, never sent to a server. Use made-up details for demos.";
+function showLogin(){$("login").hidden=false;$("intake").hidden=true;$("scan").hidden=true;$("report").hidden=true;$("t1").textContent="Patient check-in";$("lead").textContent="Register a new patient, or open an existing one with their Patient ID.";$("lerr").textContent="";$("pid").value=""}
+function showIntake(){$("login").hidden=true;$("intake").hidden=false;$("scan").hidden=true;$("t1").textContent="Patient details";$("lead").textContent=LEAD}
+$("lnew").onclick=()=>{selId=null;$("iform").reset();banner();renderList();showIntake()};
+$("back").onclick=showLogin;
+$("lid").onsubmit=e=>{e.preventDefault();const id=$("pid").value.trim().toUpperCase().replace(/\s/g,""),r=db().patients.find(q=>q.id===id);
+if(!r){$("lerr").textContent="No patient with ID "+(id||"(blank)")+" on this computer. Check the ID or register a new patient.";return}
+loadRec(id);showIntake();const c=r.checkups[0];$("ibanner").innerHTML=`Welcome back, <b>${esc(r.name)}</b> (${r.id}). ${c?"Last checkup "+ago(c.date)+": "+c.grade+". ":""}Enter today's blood sugar to continue.`;$("ps").focus()};
+showLogin();
+</script></body></html>

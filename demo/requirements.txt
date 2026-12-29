@@ -1,0 +1,11 @@
+torch
+torchvision
+albumentations
+opencv-python-headless
+numpy
+pandas
+scikit-learn
+fastapi
+uvicorn
+python-multipart
+pillow
